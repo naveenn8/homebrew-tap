@@ -18,6 +18,11 @@ cask "notchnova" do
 
   app "NotchNova.app"
 
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args: ["-dr", "com.apple.quarantine", "#{appdir}/NotchNova.app"]
+  end
+
   zap trash: [
     "~/Library/Application Support/NovaNotch",
     "~/Library/LaunchAgents/com.naveen.novanotch.plist",
@@ -25,8 +30,10 @@ cask "notchnova" do
   ]
 
   caveats <<~EOS
-    NotchNova is not notarized by Apple yet, so macOS may block it on
-    first launch. Open it once, close the warning, then go to
+    NotchNova is not notarized by Apple yet. This cask removes the
+    quarantine attribute after install, so the app opens directly.
+    If you install from the DMG instead, macOS will block the first
+    launch: open it once, close the warning, then go to
     System Settings > Privacy & Security and click Open Anyway.
     Please don't disable Gatekeeper.
   EOS
